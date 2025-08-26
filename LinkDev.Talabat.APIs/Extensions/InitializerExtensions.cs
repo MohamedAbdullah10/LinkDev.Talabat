@@ -8,12 +8,16 @@ namespace LinkDev.Talabat.APIs.Extensions
         {
             using var scope = app.Services.CreateScope();
             var services = scope.ServiceProvider;
-            var storeContext = services.GetRequiredService<IStoreContextIntializer>();
+            var storeContext = services.GetRequiredService<IStoreDbInitializer>();
+            var identityContextInitializer = services.GetRequiredService<IStoreIdentityDbInitializer>();
+
             var loggerFactory = services.GetRequiredService<ILoggerFactory>();
             try
             {
                 await storeContext.InitializeAsync();
                 await storeContext.SeedAsync();
+                await identityContextInitializer.InitializeAsync();
+                await identityContextInitializer.SeedAsync();
             }
             catch (Exception ex)
             {

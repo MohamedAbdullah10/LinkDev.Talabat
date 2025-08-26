@@ -2,7 +2,7 @@
 using LinkDev.Talabat.Core.Domain.Contract;
 using LinkDev.Talabat.Core.Domain.Contract.Persistence;
 using LinkDev.Talabat.Core.Domain.Entities.Products;
-using LinkDev.Talabat.Infrastructure.Persistence.Data;
+using LinkDev.Talabat.Infrastructure.Persistence._Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using System;

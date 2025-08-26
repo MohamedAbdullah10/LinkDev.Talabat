@@ -1,6 +1,7 @@
 ﻿using LinkDev.Talabat.Core.Domain.Contract.Persistence;
-using LinkDev.Talabat.Infrastructure.Persistence.Data;
+using LinkDev.Talabat.Infrastructure.Persistence._Data;
 using LinkDev.Talabat.Infrastructure.Persistence.Data.Interceptors;
+using LinkDev.Talabat.Infrastructure.Persistence.Identity;
 using LinkDev.Talabat.Infrastructure.Persistence.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -19,16 +20,33 @@ namespace LinkDev.Talabat.Infrastructure.Persistence
     {
         public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration) {
 
-
-            services.AddDbContext<StoreDbContext>((optionsBuilder) =>
+            #region DbContext
+            services.AddDbContext<StoreDbContext>((sp,optionsBuilder) =>
             {
-                optionsBuilder.UseLazyLoadingProxies().UseSqlServer(configuration.GetConnectionString("StoreContext"));
-              });
-            services.AddScoped(typeof(IStoreContextIntializer), typeof(StoreContextIntializer));
-            services.AddScoped(typeof(ISaveChangesInterceptor), typeof(CustomSaveChangesInterceptor));
-            services.AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork.UnitOfWork));
+                optionsBuilder.UseLazyLoadingProxies().UseSqlServer(configuration.GetConnectionString("StoreContext"))
+                .AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
 
+            });
+            services.AddScoped(typeof(IStoreDbInitializer), typeof(StoreDbInitializer));
+            services.AddScoped(typeof(AuditInterceptor));
 
+            //services.AddScoped(typeof(ISaveChangesInterceptor), typeof(CustomSaveChangesInterceptor));
+
+            #endregion
+            #region Identity Context
+
+            services.AddDbContext<StoreIdentityDbContext>((optionsBuilder) =>
+            {
+                optionsBuilder
+                .UseLazyLoadingProxies()
+                .UseSqlServer(configuration.GetConnectionString("IdentityContext"));
+            }/*, contextLifetime: ServiceLifetime.Scoped, optionsLifetime: ServiceLifetime.Scoped*/);
+
+            services.AddScoped(typeof(IStoreIdentityDbInitializer), typeof(StoreIdentityDbInitializer));
+            
+
+            #endregion
+                 services.AddScoped(typeof(IUnitOfWork), typeof(UnitOfWork.UnitOfWork));
             return services;
         }
     }

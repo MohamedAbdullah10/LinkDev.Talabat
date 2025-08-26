@@ -1,6 +1,6 @@
 ﻿using LinkDev.Talabat.Core.Domain.Common;
 using LinkDev.Talabat.Core.Domain.Contract.Persistence;
-using LinkDev.Talabat.Infrastructure.Persistence.Data;
+using LinkDev.Talabat.Infrastructure.Persistence._Data;
 using LinkDev.Talabat.Infrastructure.Persistence.Repositories;
 using LinkDev.Talabat.Infrastructure.Persistence.Repositories.GenericRepository;
 using System;

@@ -1,17 +1,11 @@
-
+using LinkDev.Talabat.APIs.Controllers.Errors;
 using LinkDev.Talabat.APIs.Extensions;
 using LinkDev.Talabat.APIs.Services;
 using LinkDev.Talabat.Core.Application;
 using LinkDev.Talabat.Core.Application.Abstraction;
-using LinkDev.Talabat.Core.Domain.Contract;
 using LinkDev.Talabat.Infrastructure.Persistence;
-using LinkDev.Talabat.APIs.Controllers; 
-using LinkDev.Talabat.Infrastructure.Persistence.Data;
-using LinkDev.Talabat.Infrastructure.Persistence.Data.Interceptors;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
-using Microsoft.Extensions.DependencyInjection;
-using System.Threading.Tasks;
+using LinkDev.Talabat.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LinkDev.Talabat.APIs
 {
@@ -25,12 +19,30 @@ namespace LinkDev.Talabat.APIs
 
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+            {
+                options.SuppressModelStateInvalidFilter = false;
+                options.InvalidModelStateResponseFactory = (actionContext) =>
+                {
+                    var errors = actionContext.ModelState.Where(P => P.Value!.Errors.Count > 0)
+                                   .SelectMany(P => P.Value!.Errors)
+                                   .Select(E => E.ErrorMessage);
+
+                    return new BadRequestObjectResult(new ApiValidationErrorResponse()
+                    {
+                        Errors = errors
+                    });
+                };
+            })
+                .AddApplicationPart(typeof(Controllers.AssemblyInformation).Assembly);
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddPersistenceServices(builder.Configuration);
             builder.Services.AddApplicationServices();
+            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddIdentityServices(builder.Configuration);
             builder.Services.AddHttpContextAccessor().AddScoped(typeof(ILoggedInUserService), typeof(LoggedInUserService));
             var app = builder.Build();
             #region Database Initializer
@@ -45,6 +57,8 @@ namespace LinkDev.Talabat.APIs
             }
 
             app.UseHttpsRedirection();
+            app.UseStatusCodePagesWithReExecute("/Errors/{0}");
+
 
             app.UseAuthorization();
             app.UseStaticFiles();
